@@ -458,6 +458,7 @@
 
     <script>
         (function () {
+            // Canvas နှင့် HUD element များကို ယူခြင်း
             const canvas = document.getElementById('game-canvas');
             const ctx = canvas.getContext('2d');
 
@@ -536,6 +537,7 @@
             let comboTimeout = null;
             let audioCtx = null;
 
+            // Web Audio API ကို စတင်ဖွင့်ခြင်း
             function ensureAudio() {
                 if (!soundEnabled) return;
                 try {
@@ -655,6 +657,7 @@
                 } catch (_) {}
             }
 
+            // မျက်နှာပြင်အရွယ်အစားအလိုက် Canvas ချိန်ညှိခြင်း
             function resizeCanvas() {
                 dpr = Math.min(window.devicePixelRatio || 1, 2);
                 width = window.innerWidth;
@@ -991,6 +994,7 @@
                 if (soundEnabled) ensureAudio();
             });
 
+            // Main Game Loop
             let lastTime = performance.now();
             function loop(now) {
                 const dt = Math.min(0.05, (now - lastTime) / 1000);
