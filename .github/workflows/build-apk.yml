@@ -1,0 +1,52 @@
+name: Build Fruit Slicer APK
+on:
+workflow_dispatch:
+push:
+branches: [ main ]
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+- name: Setup Node.js
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+- name: Setup Java
+uses: actions/setup-java@v4
+with:
+distribution: 'temurin'
+java-version: '17'
+- name: Setup Android SDK
+uses: android-actions/setup-android@v3
+- name: Initialize Capacitor Android project
+run: |
+npm init -y
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "မဖူးမပွင့်အသီးခွဲ" "com.maphoo.fruitslicer" --web-dir=www
+npx cap add android
+npx cap copy android
+- name: Set App Name in strings.xml
+run: |
+STRINGS_FILE="android/app/src/main/res/values/strings.xml"
+python3 -c '
+import xml.etree.ElementTree as ET
+path = "android/app/src/main/res/values/strings.xml"
+tree = ET.parse(path)
+root = tree.getroot()
+for elem in root.findall("string"):
+if elem.attrib.get("name") in ("app_name", "title_activity_main", "package_name"):
+elem.text = "မဖူးမပွင့်အသီးခွဲ"
+tree.write(path, encoding="utf-8", xml_declaration=True)
+'
+- name: Build Debug APK
+run: |
+cd android
+chmod +x gradlew
+./gradlew assembleDebug
+- name: Upload APK Artifact
+uses: actions/upload-artifact@v4
+with:
+name: ma-phoo-fruit-slicer-apk
+path: android/app/build/outputs/apk/debug/app-debug.apk
